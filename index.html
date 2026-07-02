@@ -265,12 +265,13 @@
             background: var(--bg-surface-hover);
         }
 
-        /* --- LECTEUR VIDÉO --- */
+        /* --- ZONE DU LECTEUR / APERÇU DE LECTURE --- */
         .video-container {
             position: relative;
             width: 100%;
             padding-top: 56.25%;
-            background: #000;
+            background: #050508;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
         }
 
         .video-container iframe {
@@ -282,17 +283,73 @@
             border: 0;
         }
 
-        /* --- CONTROLES ACTION --- */
-        .fullscreen-btn {
-            background-color: rgba(255, 255, 255, 0.04);
+        /* Faux lecteur (Aperçu) avant clic */
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: linear-gradient(135deg, #13131f 0%, #0c0c14 100%);
+            transition: background 0.3s;
+        }
+
+        .video-placeholder:hover {
+            background: linear-gradient(135deg, #181827 0%, #10101a 100%);
+        }
+
+        .play-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 24px rgba(255, 42, 95, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .video-placeholder:hover .play-icon {
+            transform: scale(1.1);
+        }
+
+        .play-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+            margin-left: 4px;
+        }
+
+        .play-text {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- BOUTONS CONTROLES --- */
+        .video-controls {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .control-btn {
+            background-color: rgba(255, 255, 255, 0.02);
             color: var(--text-main);
             border: none;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-            padding: 14px;
-            font-size: 0.9rem;
+            padding: 12px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
-            width: 100%;
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -300,14 +357,18 @@
             transition: background 0.2s, color 0.2s;
         }
 
-        .movie-card:hover .fullscreen-btn {
-            background-color: var(--primary);
-            color: #fff;
+        .control-btn:hover {
+            background-color: rgba(255, 255, 255, 0.08);
         }
 
-        .fullscreen-btn svg {
-            width: 18px;
-            height: 18px;
+        .control-btn.close-btn {
+            color: #ef4444;
+            display: none; /* Masqué par défaut tant que la vidéo n'est pas chargée */
+        }
+
+        .control-btn svg {
+            width: 16px;
+            height: 16px;
             fill: currentColor;
         }
 
@@ -394,7 +455,6 @@
         </div>
     </header>
 
-    <!-- BANNIÈRE D'ALERTE PREMIUM -->
     <div class="alert-banner">
         <div class="alert-content">
             <div class="alert-left">
@@ -412,12 +472,10 @@
         <h1>Votre cinéma à la demande</h1>
     </section>
 
-    <!-- BARRE DE RECHERCHE -->
     <div class="search-container">
         <input type="text" id="search-bar" class="search-input" placeholder="Rechercher un film, une saga, un tag..." oninput="filterAndSearchMovies()">
     </div>
 
-    <!-- BOUTONS DE FILTRAGE -->
     <div class="filter-container">
         <button class="filter-btn active" data-filter="all" onclick="changeCategory('all')">Tous</button>
         <button class="filter-btn" data-filter="harry-potter" onclick="changeCategory('harry-potter')">Harry Potter</button>
@@ -428,14 +486,11 @@
     <main class="main-content">
         <h2 class="section-title">À la une</h2>
         
-        <!-- La grille de films est générée automatiquement par le JavaScript -->
         <div class="movie-grid" id="movie-grid-container"></div>
     </main>
 
     <script>
-        // ==========================================
-        // CONFIGURATION DES FILMS (FACILE À ENRICHIR)
-        // ==========================================
+        // CONFIGURATION DES FILMS
         const movies = [
             {
                 id: "hp1",
@@ -496,7 +551,7 @@
                 category: "harry-potter",
                 title: "Harry Potter et les Reliques de la Mort - Partie 1",
                 meta: "Fantastique",
-                url: "https://mixdrop.top/e/nl1d0lweflw0re0et",
+                url: "https://mixdrop.top/e/nl1d0lweflw0re0",
                 description: "Harry, Ron et Hermione se lancent dans une mission périlleuse pour retrouver et détruire le secret de l'immortalité de Voldemort : les Horcruxes. Seuls, en fuite, les trois amis doivent plus que jamais compter les uns sur les autres.",
                 tags: ["Fuite", "Horcruxes", "Reliques"]
             },
@@ -526,6 +581,15 @@
                 url: "https://mixdrop.top/e/8l1z48x8h6dq8d6",
                 description: "Un jeune éléphanteau né avec des oreilles démesurément grandes devient la risée du cirque. Séparé de sa mère, il va découvrir un talent unique grâce à une petite souris malicieuse : ses oreilles lui permettent de voler.",
                 tags: ["Disney", "Cirque", "Classique"]
+            },
+            {
+                id: "toy-story-3",
+                category: "disney",
+                title: "Toy Story 3",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/r6plw8x3iv8xjvk",
+                description: "Andy s'apprête à partir pour l'université. Woody, Buzz et toute la bande de jouets se retrouvent par accident dans une garderie. Entre les bambins destructeurs et les nouveaux jouets pas si accueillants, une grande évasion se prépare.",
+                tags: ["Pixar", "Jouets", "Évasion", "Animation"]
             },
             {
                 id: "asterix-bretons",
@@ -628,22 +692,31 @@
             }
         ];
 
-        // ==========================================
-        // MOTEUR D'AFFICHAGE ET DE FILTRAGE
-        // ==========================================
         let currentCategory = 'all';
 
+        // GÉNÉRATION DE LA PAGE SANS IFRAME INITIALE
         function renderMovies() {
             const container = document.getElementById('movie-grid-container');
             container.innerHTML = movies.map(movie => `
                 <article class="movie-card" data-id="${movie.id}" data-category="${movie.category}">
-                    <div class="video-container" id="player-${movie.id}">
-                        <iframe src="${movie.url}" allowfullscreen scrolling="no"></iframe>
+                    <div class="video-container" id="player-container-${movie.id}">
+                        <div class="video-placeholder" onclick="loadVideo('${movie.id}', '${movie.url}')" id="placeholder-${movie.id}">
+                            <div class="play-icon">
+                                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                            <div class="play-text">Lancer la vidéo</div>
+                        </div>
                     </div>
-                    <button class="fullscreen-btn" onclick="toggleFullscreen('player-${movie.id}')">
-                        <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-                        Plein écran
-                    </button>
+                    <div class="video-controls">
+                        <button class="control-btn close-btn" id="close-btn-${movie.id}" onclick="unloadVideo('${movie.id}')">
+                            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                            Fermer le lecteur
+                        </button>
+                        <button class="control-btn" onclick="toggleFullscreen('player-container-${movie.id}')">
+                            <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                            Plein écran
+                        </button>
+                    </div>
                     <div class="movie-info">
                         <div class="movie-header">
                             <h3 class="movie-title">${movie.title}</h3>
@@ -658,9 +731,38 @@
             `).join('');
         }
 
+        // CHARGEMENT DE L'IFRAME SEULEMENT AU CLIC
+        function loadVideo(id, url) {
+            const container = document.getElementById(`player-container-${id}`);
+            const placeholder = document.getElementById(`placeholder-${id}`);
+            const closeBtn = document.getElementById(`close-btn-${id}`);
+            
+            if (placeholder) placeholder.style.display = 'none';
+            if (closeBtn) closeBtn.style.display = 'flex';
+
+            // Injection dynamique du vrai lecteur Mixdrop
+            container.innerHTML = `<iframe src="${url}" allowfullscreen scrolling="no" id="iframe-${id}"></iframe>`;
+        }
+
+        // SUPPRESSION DE L'IFRAME POUR LIBÉRER LE SERVEUR
+        function unloadVideo(id) {
+            const container = document.getElementById(`player-container-${id}`);
+            const movie = movies.find(m => m.id === id);
+
+            // Remise à zéro du bloc conteneur
+            container.innerHTML = `
+                <div class="video-placeholder" onclick="loadVideo('${movie.id}', '${movie.url}')" id="placeholder-${movie.id}">
+                    <div class="play-icon">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </div>
+                    <div class="play-text">Lancer la vidéo</div>
+                </div>
+            `;
+            document.getElementById(`close-btn-${id}`).style.display = 'none';
+        }
+
         function changeCategory(category) {
             currentCategory = category;
-            
             var buttons = document.querySelectorAll('.filter-btn');
             buttons.forEach(function(btn) {
                 btn.classList.remove('active');
@@ -668,7 +770,6 @@
                     btn.classList.add('active');
                 }
             });
-
             filterAndSearchMovies();
         }
 
@@ -679,11 +780,9 @@
             cards.forEach(function(card) {
                 var cardId = card.getAttribute('data-id');
                 const movieData = movies.find(m => m.id === cardId);
-                
                 if (!movieData) return;
 
                 var matchCategory = (currentCategory === 'all' || movieData.category === currentCategory);
-                
                 var matchSearch = movieData.title.toLowerCase().includes(searchQuery) || 
                                   movieData.description.toLowerCase().includes(searchQuery) || 
                                   movieData.tags.some(tag => tag.toLowerCase().includes(searchQuery));
@@ -699,17 +798,11 @@
         function toggleFullscreen(id) {
             var element = document.getElementById(id);
             if (!document.fullscreenElement) {
-                if (element.requestFullscreen) {
-                    element.requestFullscreen();
-                } else if (element.webkitRequestFullscreen) {
-                    element.webkitRequestFullscreen();
-                } else if (element.msRequestFullscreen) {
-                    element.msRequestFullscreen();
-                }
+                if (element.requestFullscreen) { element.requestFullscreen(); } 
+                else if (element.webkitRequestFullscreen) { element.webkitRequestFullscreen(); } 
+                else if (element.msRequestFullscreen) { element.msRequestFullscreen(); }
             } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                }
+                if (document.exitFullscreen) { document.exitFullscreen(); }
             }
         }
 
