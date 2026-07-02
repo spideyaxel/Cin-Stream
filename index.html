@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinéStream | Interface Premium</title>
+    <style>
+        /* --- DESIGN SYSTEM MODERNE --- */
+        :root {
+            --bg-dark: #09090e;
+            --bg-surface: #13131f;
+            --bg-surface-hover: #1c1c2e;
+            --primary: #ff2a5f;
+            --primary-glow: rgba(255, 42, 95, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.04);
+            --warning-border: rgba(245, 158, 11, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- BARRE DE NAVIGATION FLUIDE --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(9, 9, 14, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .badge-status {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- BANNIÈRE D'ALERTE EXTENSION --- */
+        .alert-banner {
+            max-width: 1300px;
+            margin: 110px auto 20px auto;
+            padding: 0 24px;
+        }
+
+        .alert-content {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            padding: 18px 22px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .alert-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .alert-icon {
+            font-size: 1.6rem;
+            flex-shrink: 0;
+            background: rgba(245, 158, 11, 0.1);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .alert-text h4 {
+            color: #fef08a;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+
+        .alert-text p {
+            font-size: 0.88rem;
+            color: #fde047;
+            opacity: 0.85;
+        }
+
+        .contact-link {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s;
+        }
+
+        .contact-link:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(255, 42, 95, 0.3);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            padding: 20px 24px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+            background: linear-gradient(180deg, #fff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- BARRE DE RECHERCHE --- */
+        .search-container {
+            max-width: 500px;
+            margin: 20px auto 30px auto;
+            padding: 0 24px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 20px;
+            border-radius: 100px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(255, 42, 95, 0.15);
+        }
+
+        /* --- BOUTONS DE FILTRAGE --- */
+        .filter-container {
+            max-width: 1300px;
+            margin: 10px auto 40px auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .filter-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .filter-btn.active {
+            background: var(--text-main);
+            color: var(--bg-dark);
+            border-color: var(--text-main);
+        }
+
+        /* --- ZONE DE CONTENU PRINCIPAL --- */
+        .main-content {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            letter-spacing: -0.3px;
+            color: var(--text-main);
+        }
+
+        /* --- GRILLE & CARTES CINÉMA --- */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 32px;
+        }
+
+        .movie-card {
+            background: var(--bg-surface);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card.hidden {
+            display: none !important;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 42, 95, 0.15);
+            background: var(--bg-surface-hover);
+        }
+
+        /* --- LECTEUR VIDÉO --- */
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* --- CONTROLES ACTION --- */
+        .fullscreen-btn {
+            background-color: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .movie-card:hover .fullscreen-btn {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .fullscreen-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* --- CONTENU INFORMATIF --- */
+        .movie-info {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .movie-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .movie-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+        }
+
+        .movie-meta {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            padding-top: 4px;
+        }
+
+        .movie-description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .movie-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .movie-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .alert-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .contact-link {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">Ciné<span>Stream</span></a>
+            <div class="badge-status">SERVEUR EN LIGNE</div>
+        </div>
+    </header>
+
+    <!-- BANNIÈRE D'ALERTE PREMIUM -->
+    <div class="alert-banner">
+        <div class="alert-content">
+            <div class="alert-left">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-text">
+                    <h4>Bloqueur de publicités fortement recommandé</h4>
+                    <p>Pour un streaming fluide et sans pop-ups intrusives sur Mixdrop, utilisez <strong>uBlock Origin</strong> ou le navigateur <strong>Brave</strong>. Besoin d'aide pour l'installer ? Contactez-moi directement.</p>
+                </div>
+            </div>
+            <a href="#" class="contact-link">Contacter Axel</a>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1>Votre cinéma à la demande</h1>
+    </section>
+
+    <!-- BARRE DE RECHERCHE -->
+    <div class="search-container">
+        <input type="text" id="search-bar" class="search-input" placeholder="Rechercher un film, une saga, un tag..." oninput="filterAndSearchMovies()">
+    </div>
+
+    <!-- BOUTONS DE FILTRAGE -->
+    <div class="filter-container">
+        <button class="filter-btn active" data-filter="all" onclick="changeCategory('all')">Tous</button>
+        <button class="filter-btn" data-filter="harry-potter" onclick="changeCategory('harry-potter')">Harry Potter</button>
+        <button class="filter-btn" data-filter="disney" onclick="changeCategory('disney')">Disney & Animation</button>
+        <button class="filter-btn" data-filter="autres" onclick="changeCategory('autres')">Autres</button>
+    </div>
+
+    <main class="main-content">
+        <h2 class="section-title">À la une</h2>
+        
+        <!-- La grille de films est générée automatiquement par le JavaScript -->
+        <div class="movie-grid" id="movie-grid-container"></div>
+    </main>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION DES FILMS (FACILE À ENRICHIR)
+        // ==========================================
+        const movies = [
+            {
+                id: "hp1",
+                category: "harry-potter",
+                title: "Harry Potter à l'école des sorciers",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/mk16dz8ruqkogo",
+                description: "Orphelin, Harry Potter apprend le jour de ses onze ans qu'il est le fils de deux puissants magiciens et qu'il possède lui-même des pouvoirs extraordinaires. Il intègre alors la célèbre école de sorcellerie de Poudlard...",
+                tags: ["Magie", "Poudlard"]
+            },
+            {
+                id: "hp2",
+                category: "harry-potter",
+                title: "Harry Potter et la Chambre des secrets",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/k0w4ne3jcn47pe",
+                description: "Malgré les avertissements d'un elfe de maison nommé Dobby, Harry retourne à Poudlard pour sa deuxième année, où une force mystérieuse commence à pétrifier les élèves nés de parents moldus.",
+                tags: ["Dobby", "Serpentard"]
+            },
+            {
+                id: "hp3",
+                category: "harry-potter",
+                title: "Harry Potter et le Prisonnier d'Azkaban",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/wlkznmk8arol0w",
+                description: "Harry entame sa troisième année alors qu'un dangereux criminel, Sirius Black, s'est évadé de la prison d'Azkaban avec l'intention apparente de retrouver et tuer le jeune sorcier.",
+                tags: ["Sirius Black", "Détraqueurs"]
+            },
+            {
+                id: "hp4",
+                category: "harry-potter",
+                title: "Harry Potter et la Coupe de feu",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/pj47k9j8cgdgddw",
+                description: "Sélectionné contre son gré par la Coupe de Feu, Harry doit participer au légendaire et mortel Tournoi des Trois Sorciers, ignorant que ce complot vise le retour du Seigneur des Ténèbres.",
+                tags: ["Tournoi", "Voldemort"]
+            },
+            {
+                id: "hp5",
+                category: "harry-potter",
+                title: "Harry Potter et l'Ordre du Phénix",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/el63nn4lh918jd",
+                description: "Alors que le Ministère de la Magie refuse de croire au retour de Voldemort, Harry prend secrètement la tête d'un groupe d'élèves, l'Armée de Dumbledore, pour les entraîner à se défendre contre les forces du Mal.",
+                tags: ["Chasse aux sorcières", "Ministère", "Dumbledore"]
+            },
+            {
+                id: "hp6",
+                category: "harry-potter",
+                title: "Harry Potter et le Prince de sang-mêlé",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/1n97vn4xuke7rj0",
+                description: "Alors que Voldemort resserre son étreinte sur le monde des sorciers, Harry trouve un mystérieux manuel d'exercices appartenant à un certain 'Prince de sang-mêlé' et tente d'en apprendre plus sur le passé de Jedusor avec l'aide de Dumbledore.",
+                tags: ["Rogue", "Horrucruxes", "Potions"]
+            },
+            {
+                id: "hp7",
+                category: "harry-potter",
+                title: "Harry Potter et les Reliques de la Mort - Partie 1",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/nl1d0lweflw0re0et",
+                description: "Harry, Ron et Hermione se lancent dans une mission périlleuse pour retrouver et détruire le secret de l'immortalité de Voldemort : les Horcruxes. Seuls, en fuite, les trois amis doivent plus que jamais compter les uns sur les autres.",
+                tags: ["Fuite", "Horcruxes", "Reliques"]
+            },
+            {
+                id: "hp8",
+                category: "harry-potter",
+                title: "Harry Potter et les Reliques de la Mort - Partie 2",
+                meta: "Fantastique",
+                url: "https://mixdrop.top/e/9w1mnw7gtmq7d3",
+                description: "Dans la conclusion épique de la saga, la bataille entre les forces du Bien et du Mal se transforme en guerre totale. Les enjeux n'ont jamais été aussi élevés et personne n'est en sécurité, alors que le duel final avec Voldemort approche.",
+                tags: ["Bataille finale", "Poudlard", "Fin"]
+            },
+            {
+                id: "zootopie",
+                category: "disney",
+                title: "Zootopie",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/vk7xne49cmnqd9",
+                description: "Zootopia est une ville unique en son genre. Lorsque Judy Hopps fait son entrée dans la police, elle découvre qu'il est difficile de s'imposer chez les gros animaux. Elle se lance alors dans une enquête complexe avec Nick Wilde, un renard virtuose de l'arnaque.",
+                tags: ["Disney", "Enquête", "Animaux"]
+            },
+            {
+                id: "dumbo",
+                category: "disney",
+                title: "Dumbo",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/8l1z48x8h6dq8d6",
+                description: "Un jeune éléphanteau né avec des oreilles démesurément grandes devient la risée du cirque. Séparé de sa mère, il va découvrir un talent unique grâce à une petite souris malicieuse : ses oreilles lui permettent de voler.",
+                tags: ["Disney", "Cirque", "Classique"]
+            },
+            {
+                id: "asterix-bretons",
+                category: "disney",
+                title: "Astérix chez les Bretons",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/vk7xnoj0t9lr7k",
+                description: "Jules César envahit la Bretagne (l'actuelle Angleterre). Un seul petit village résiste héroïquement, mais ses forces faiblissent. Jolitorax, l'un des habitants, part en Gaule demander l'aide de son cousin Astérix et d'un certain tonneau de potion magique.",
+                tags: ["Astérix", "Classique", "Bretagne", "Animation"]
+            },
+            {
+                id: "asterix-surprise",
+                category: "disney",
+                title: "Astérix et la Surprise de César",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/67p1qj9dalmnnlg",
+                description: "Tragicomix et Falbala sont enlevés par les Romains et envoyés au fin fond de l'Afrique. Astérix et Obélix s'engagent alors dans la légion romaine pour suivre leur trace et tenter de les sauver avant qu'ils ne soient livrés aux lions lors des jeux du cirque à Rome.",
+                tags: ["Astérix", "Classique", "Rome", "Animation"]
+            },
+            {
+                id: "asterix-12-travaux",
+                category: "disney",
+                title: "Les 12 Travaux d'Astérix",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/xwlmo74ot7nlqg",
+                description: "Pour prouver qu'ils ne sont pas des dieux, Jules César met au défi les irréductibles Gaulois d'accomplir douze travaux impossibles. Si Astérix et Obélix réussissent, César leur cédera l'Empire romain.",
+                tags: ["Astérix", "Culte", "Défis", "Animation"]
+            },
+            {
+                id: "asterix-domaine",
+                category: "disney",
+                title: "Astérix : Le Domaine des Dieux",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/pj47kxzkh8x8vv",
+                description: "Jules César décide de construire une luxueuse résidence pour Romains tout près du village gaulois pour forcer la population à s'assimiler. Malgré les ruses d'Astérix et Obélix, la vie du village est rapidement perturbée par l'arrivée de ses nouveaux voisins.",
+                tags: ["Astérix", "3D", "Humour", "Animation"]
+            },
+            {
+                id: "asterix-potion",
+                category: "disney",
+                title: "Astérix : Le Secret de la Potion Magique",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/0390vwxmsko974k",
+                description: "À la suite d’une chute lors de la cueillette du gui, le druide Panoramix décide qu’il est temps d’assurer son avenir. Accompagné d’Astérix et Obélix, il entreprend de parcourir le monde gaulois à la recherche d’un jeune druide talentueux à qui transmettre le secret de la Potion Magique.",
+                tags: ["Astérix", "Gaulois", "Animation", "Humour"]
+            },
+            {
+                id: "alerte-rouge",
+                category: "disney",
+                title: "Alerte Rouge",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/67p1q40zcjedgq",
+                description: "Meilin Lee est une jeune adolescente de 13 ans pleine d'assurance, mais tiraillée entre l'image de la fille parfaite et le chaos de l'adolescence. Pour couronner le tout, dès qu'elle est submergée par ses émotions, elle se transforme en un panda roux géant !",
+                tags: ["Pixar", "Ado", "Humour", "Famille"]
+            },
+            {
+                id: "indestructibles",
+                category: "disney",
+                title: "Les Indestructibles",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/gj0397k4iwo3jk",
+                description: "Forcé de mener une vie normale d'employé de bureau, Bob Paar (anciennement Mr. Indestructible) saute sur l'occasion de reprendre du service lorsqu'une mission secrète lui est proposée.",
+                tags: ["Pixar", "Action", "Super-héros"]
+            },
+            {
+                id: "mulan",
+                category: "disney",
+                title: "Mulan",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/9w1mnkk6cvddjn",
+                description: "Pour éviter les ennuis à son père malade, une jeune fille courageuse se déguise en homme et s'engage à sa place dans l'armée impériale chinoise pour combattre l'invasion des Huns.",
+                tags: ["Disney", "Classique", "Chine"]
+            },
+            {
+                id: "vaiana",
+                category: "disney",
+                title: "Vaiana, la légende du bout du monde",
+                meta: "Animation",
+                url: "https://mixdrop.top/e/7k9xrr96b9go3v",
+                description: "Depuis les îles sous le vent du Pacifique Sud, Vaiana, une jeune fille déterminée, se lance dans un voyage audacieux pour accomplir la quête inachevée de ses ancêtres et sauver son peuple avec l'aide du demi-dieu Maui.",
+                tags: ["Disney", "Océan", "Aventure"]
+            },
+            {
+                id: "barbie",
+                category: "autres",
+                title: "Barbie",
+                meta: "Comédie / Aventure",
+                url: "https://mixdrop.top/e/0390v81zczxe4d",
+                description: "À Barbie Land, vous êtes un être parfait dans un monde parfait. Sauf si vous êtes en crise existentielle complète. Ou si vous êtes Ken. Barbie doit alors s'aventurer dans le monde réel pour tenter de régler ses problèmes.",
+                tags: ["Barbie", "Humour", "Monde Réel"]
+            },
+            {
+                id: "marsupilami",
+                category: "autres",
+                title: "Sur la piste du Marsupilami",
+                meta: "Comédie",
+                url: "https://mixdrop.top/e/67pjzvrntgvpjd",
+                description: "Dan Geraldo, reporter en quête de scoop, débarque en Palombie. Avec l'aide d'un guide local excentrique, il va faire la rencontre d'une créature mythique : le Marsupilami.",
+                tags: ["Humour", "Aventure"]
+            }
+        ];
+
+        // ==========================================
+        // MOTEUR D'AFFICHAGE ET DE FILTRAGE
+        // ==========================================
+        let currentCategory = 'all';
+
+        function renderMovies() {
+            const container = document.getElementById('movie-grid-container');
+            container.innerHTML = movies.map(movie => `
+                <article class="movie-card" data-id="${movie.id}" data-category="${movie.category}">
+                    <div class="video-container" id="player-${movie.id}">
+                        <iframe src="${movie.url}" allowfullscreen scrolling="no"></iframe>
+                    </div>
+                    <button class="fullscreen-btn" onclick="toggleFullscreen('player-${movie.id}')">
+                        <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                        Plein écran
+                    </button>
+                    <div class="movie-info">
+                        <div class="movie-header">
+                            <h3 class="movie-title">${movie.title}</h3>
+                            <span class="movie-meta">${movie.meta}</span>
+                        </div>
+                        <p class="movie-description">${movie.description}</p>
+                        <div class="movie-tags">
+                            ${movie.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function changeCategory(category) {
+            currentCategory = category;
+            
+            var buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(function(btn) {
+                btn.classList.remove('active');
+                if(btn.getAttribute('data-filter') === category) {
+                    btn.classList.add('active');
+                }
+            });
+
+            filterAndSearchMovies();
+        }
+
+        function filterAndSearchMovies() {
+            var searchQuery = document.getElementById('search-bar').value.toLowerCase().trim();
+            var cards = document.querySelectorAll('.movie-card');
+
+            cards.forEach(function(card) {
+                var cardId = card.getAttribute('data-id');
+                const movieData = movies.find(m => m.id === cardId);
+                
+                if (!movieData) return;
+
+                var matchCategory = (currentCategory === 'all' || movieData.category === currentCategory);
+                
+                var matchSearch = movieData.title.toLowerCase().includes(searchQuery) || 
+                                  movieData.description.toLowerCase().includes(searchQuery) || 
+                                  movieData.tags.some(tag => tag.toLowerCase().includes(searchQuery));
+
+                if (matchCategory && matchSearch) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function toggleFullscreen(id) {
+            var element = document.getElementById(id);
+            if (!document.fullscreenElement) {
+                if (element.requestFullscreen) {
+                    element.requestFullscreen();
+                } else if (element.webkitRequestFullscreen) {
+                    element.webkitRequestFullscreen();
+                } else if (element.msRequestFullscreen) {
+                    element.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        renderMovies();
+    </script>
+</body>
+</html>
